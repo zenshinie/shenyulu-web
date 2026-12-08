@@ -184,7 +184,8 @@ def sheet_to_table(ws):
 
 def load_pinyin_tables(data_dir):
     """读取「深圳方言拼音对照表.xlsx」的声母 / 韵母 / 声调三张表。"""
-    paths = glob.glob(os.path.join(data_dir, "**", "*拼音对照表*.xlsx"), recursive=True)
+    paths = [p for p in glob.glob(os.path.join(data_dir, "**", "*拼音对照表*.xlsx"), recursive=True)
+             if not os.path.basename(p).startswith("~$")]
     if not paths:
         print("  ! 没找到拼音对照表，跳过")
         return {}
@@ -200,12 +201,12 @@ def load_pinyin_tables(data_dir):
     for ws in wb.worksheets:
         key = mapping.get(ws.title.strip())
         if key:
-            out[key] = reorder_columns(sheet_to_table(ws))
+            out[key] = reorder_columns(sheet_to_table(ws), drop_empty=(key == "finals"))
     wb.close()
     return out
 
 
-def reorder_columns(table):
+def reorder_columns(table, drop_empty=False):
     """把表格的方言点列按 POINTS 的顺序排好，并丢掉无关的参考点列。"""
     if not table:
         return table
@@ -220,6 +221,12 @@ def reorder_columns(table):
         for name in order:
             j = idx.get(name)
             cells.append(row[j] if j is not None and j < len(row) else "")
+        # 原表还带「新界锦田粤语」等参考点列；丢掉这些列后，
+        # 六个点全空的韵母只是参考点专用的拼写，本项目的韵母表里不列。
+        # 声母 / 声调表不动：声调的「下阴入 7h」虽六点全空，
+        # 仍是方案里的调类，行首的调名与符号要保留。
+        if drop_empty and not any(str(c).strip() for c in cells[len(leads):]):
+            continue
         out.append(cells)
     return out
 

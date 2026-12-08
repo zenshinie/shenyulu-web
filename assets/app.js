@@ -152,11 +152,11 @@
   function loadData() {
     if (loadingPromise) return loadingPromise;
     loadingPromise = Promise.all([
-      fetch('data/dialects.json').then(function (r) {
+      fetch('data/dialects.json?v=20261208g').then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
       }),
-      fetch('data/variants.json').then(function (r) {
+      fetch('data/variants.json?v=20261208g').then(function (r) {
         return r.ok ? r.json() : null;
       }).catch(function () { return null; })
     ]).then(function (res) {
@@ -771,7 +771,7 @@
   }
 
   // 拼音表单独加载，失败不影响主功能
-  fetch('data/pinyin.json?v=20261208f').then(function (r) { return r.ok ? r.json() : null; })
+  fetch('data/pinyin.json?v=20261208g').then(function (r) { return r.ok ? r.json() : null; })
     .then(function (data) {
       if (!data) return;
       state.pinyinTables = { initials: data.initials, finals: data.finals, tones: data.tones };

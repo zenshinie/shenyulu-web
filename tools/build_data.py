@@ -38,6 +38,7 @@ import csv
 import glob
 import json
 import os
+import re
 import sys
 from collections import Counter, defaultdict
 from datetime import date
@@ -281,6 +282,15 @@ def main():
             row[0] = new_fanti
             # 简体列同理归一：原表里有把繁体（嶽、峯、羣）填进简体列的
             row[1] = "".join(t2s.get(c, c) for c in row[1])
+            # 「著」「着」按大陆标准是两个独立的字：「著」的简体仍是「著」，
+            # 「着」的繁体也仍是「着」，并不构成简繁对应。原表把「着」的入声
+            # 读音录成「繁著 / 简着」，这里按调类归位：
+            #   入声（调类 7/8，穿着、附着义）→ 两列都作「着」
+            #   非入声（著作、显著义）        → 两列都作「著」
+            if row[0] == "著" and row[1] == "着":
+                tone = re.search(r"\d+", row[3])
+                is_ru = bool(tone and tone.group(0)[0] in "78")
+                row[0] = row[1] = "着" if is_ru else "著"
             # 规范化后可能与其他行撞车，去掉完全相同的行
             key = tuple(row)
             if key in seen:

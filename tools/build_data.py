@@ -221,7 +221,7 @@ def reorder_columns(table, drop_empty=False):
         for name in order:
             j = idx.get(name)
             cells.append(row[j] if j is not None and j < len(row) else "")
-        # 原表还带「新界锦田粤语」等参考点列；丢掉这些列后，
+        # 原表还带参考点列；丢掉这些列后，
         # 六个点全空的韵母只是参考点专用的拼写，本项目的韵母表里不列。
         # 声母 / 声调表不动：声调的「下阴入 7h」虽六点全空，
         # 仍是方案里的调类，行首的调名与符号要保留。

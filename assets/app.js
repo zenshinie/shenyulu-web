@@ -771,7 +771,7 @@
   }
 
   // 拼音表单独加载，失败不影响主功能
-  fetch('data/pinyin.json?v=20261208d').then(function (r) { return r.ok ? r.json() : null; })
+  fetch('data/pinyin.json?v=20261208e').then(function (r) { return r.ok ? r.json() : null; })
     .then(function (data) {
       if (!data) return;
       state.pinyinTables = { initials: data.initials, finals: data.finals, tones: data.tones };

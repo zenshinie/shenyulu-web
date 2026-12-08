@@ -553,7 +553,7 @@
     host.innerHTML = state.points.map(function (p) {
       return '<button type="button" class="point-row" data-pid="' + p.id + '">' +
         '<span class="point ' + groupClass(p.group) + '"><span class="dot"></span>' +
-          '<span class="name">' + esc(p.full) + '</span></span>' +
+          '<span class="name">' + esc(p.name) + '</span></span>' +
         '<span class="pr-group">' + esc(p.group) + '</span>' +
         '<span class="pr-count">' + countPoint(p.id) + ' 条</span>' +
         '<span class="pr-src">来源 ' + esc(p.source) + '</span>' +

@@ -481,7 +481,7 @@
       var res = pinyinHits(q);
       if (!res.hits.length) {
         showEmpty('没有找到读音为「' + q + '」的字',
-          '拼音查询区分调类，例如 <code>baa1</code> 与 <code>baa3</code>；去掉数字可以查同韵母的字。');
+          '拼音查询区分调类，例如 <code>baa1</code> 与 <code>baa3</code>；去掉数字可以查同声韵母的字。');
         return;
       }
       // 前缀匹配可能命中上千条，只渲染前 300 条，避免一次性塞满 DOM

@@ -152,11 +152,11 @@
   function loadData() {
     if (loadingPromise) return loadingPromise;
     loadingPromise = Promise.all([
-      fetch('data/dialects.json?v=20261208g').then(function (r) {
+      fetch('data/dialects.json?v=20261208h').then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
       }),
-      fetch('data/variants.json?v=20261208g').then(function (r) {
+      fetch('data/variants.json?v=20261208h').then(function (r) {
         return r.ok ? r.json() : null;
       }).catch(function () { return null; })
     ]).then(function (res) {
@@ -571,7 +571,7 @@
     if (aboutPoints) {
       var head = '<thead><tr><th>方言点</th><th>汉语方言</th><th>地图标注</th><th>数据来源</th><th>收录</th></tr></thead>';
       var rows = state.points.map(function (p) {
-        return '<tr><td>' + esc(p.full) + '</td><td>' + esc(p.group) + '</td>' +
+        return '<tr><td>' + esc(p.name) + '</td><td>' + esc(p.group) + '</td>' +
           '<td><span class="point ' + groupClass(p.group) + '"><span class="dot"></span>' +
             esc(colorName(p)) + '</span></td>' +
           '<td>' + esc(p.source) + '</td><td>' + countPoint(p.id) + '</td></tr>';
@@ -771,7 +771,7 @@
   }
 
   // 拼音表单独加载，失败不影响主功能
-  fetch('data/pinyin.json?v=20261208g').then(function (r) { return r.ok ? r.json() : null; })
+  fetch('data/pinyin.json?v=20261208h').then(function (r) { return r.ok ? r.json() : null; })
     .then(function (data) {
       if (!data) return;
       state.pinyinTables = { initials: data.initials, finals: data.finals, tones: data.tones };

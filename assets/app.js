@@ -180,9 +180,16 @@
     return 'unknown';
   }
 
-  /* 输入的一串汉字 -> 若干张卡片，每张对应一个字形 */
+  /* 输入的一串汉字 -> 若干张卡片，每张对应一个字形
+     同一个字在输入里出现多次（開開闢）只算一次，否则会重复出卡片 */
   function hanziEntries(input) {
     var entries = [];
+    var seen = new Set();
+    function add(entry) {
+      if (seen.has(entry.char)) return;
+      seen.add(entry.char);
+      entries.push(entry);
+    }
     for (var i = 0; i < input.length; i++) {
       var ch = input[i];
       if (!HAN.test(ch)) continue;
@@ -193,9 +200,9 @@
         // 归一后没命中，再看这个字形本身是否在表里（覆盖 衆、裡 这类被规范化掉的写法）
         var rec = state.byChar.get(ch);
         if (rec) {
-          entries.push({ char: ch, simp: rec.simp, input: ch, map: rec.perPoint });
+          add({ char: ch, simp: rec.simp, input: ch, map: rec.perPoint });
         } else {
-          entries.push({ char: ch, simp: simp, input: ch, map: null });
+          add({ char: ch, simp: simp, input: ch, map: null });
         }
         continue;
       }
@@ -206,7 +213,7 @@
         chars.unshift(ch);
       }
       chars.forEach(function (fanti) {
-        entries.push({ char: fanti, simp: simp, input: ch, map: byChar.get(fanti) });
+        add({ char: fanti, simp: simp, input: ch, map: byChar.get(fanti) });
       });
     }
     return entries;

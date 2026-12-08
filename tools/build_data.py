@@ -203,6 +203,15 @@ def load_pinyin_tables(data_dir):
         if key:
             out[key] = reorder_columns(sheet_to_table(ws), drop_empty=(key == "finals"))
     wb.close()
+    if "tones" in out:
+        # 六个点里入声不分上下：去掉只存在于参考点的「下阴入 7h」，
+        # 「（上）阴入」直接写成「阴入」。阴平确实分上下，保留原样。
+        head, rows = out["tones"][0], out["tones"][1:]
+        rows = [r for r in rows if str(r[1]).strip() != "7h"]
+        for r in rows:
+            if str(r[0]).strip() == "（上）阴入":
+                r[0] = "阴入"
+        out["tones"] = [head] + rows
     return out
 
 
@@ -223,8 +232,8 @@ def reorder_columns(table, drop_empty=False):
             cells.append(row[j] if j is not None and j < len(row) else "")
         # 原表还带参考点列；丢掉这些列后，
         # 六个点全空的韵母只是参考点专用的拼写，本项目的韵母表里不列。
-        # 声母 / 声调表不动：声调的「下阴入 7h」虽六点全空，
-        # 仍是方案里的调类，行首的调名与符号要保留。
+        # 声母 / 声调表不按「六点全空」删行：声调表的行首调名与符号
+        # 是方案本身的一部分，具体取舍在 load_pinyin_tables 里处理。
         if drop_empty and not any(str(c).strip() for c in cells[len(leads):]):
             continue
         out.append(cells)

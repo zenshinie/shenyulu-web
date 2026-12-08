@@ -626,7 +626,19 @@
 
   /* ---------------- 路由 ---------------- */
 
-  var ROUTES = { '': 'query', '#/': 'query', '#/scheme': 'scheme', '#/about': 'about', '#/contribute': 'contribute' };
+  var ROUTES = { '': 'query', '#/': 'query', '#/scheme': 'scheme', '#/about': 'about', '#/about-refs': 'about', '#/contribute': 'contribute' };
+
+  var pendingRefs = false;
+
+  function scrollToRefs() {
+    var refs = document.getElementById('refs');
+    if (!refs || !refs.children.length) return;
+    var box = refs.closest('.panel') || refs;
+    box.scrollIntoView({ block: 'start' });
+    box.classList.add('flash');
+    setTimeout(function () { box.classList.remove('flash'); }, 1400);
+    pendingRefs = false;
+  }
 
   function route() {
     var key = window.location.hash || '';
@@ -644,6 +656,11 @@
         $('#q').value = q;
         if (state.ready) search(q, { noScroll: true, syncUrl: false });
       }
+    } else if (key === '#/about-refs') {
+      // 首页的「来源 [n]」跳过来时直接落到参考文献；数据没加载完就先记下
+      if (state.ready) scrollToRefs();
+      else pendingRefs = true;
+      window.scrollTo(0, 0);
     } else {
       window.scrollTo(0, 0);
     }
@@ -717,6 +734,7 @@
       else if (window.location.hash === '' || window.location.hash === '#/') {
         resultsEl.hidden = true;
       }
+      if (pendingRefs) scrollToRefs();
       window.__shenyuluReady = true;
     }).catch(function (err) {
       setStatus('字表加载失败：' + esc(err.message) + '<br>' +

@@ -668,10 +668,37 @@
 
   /* ---------------- 事件绑定 ---------------- */
 
+  // 点左上角标识 = 回首页：清掉查询词和 ?q=，让页面回到空白欢迎态
+  function goHome() {
+    try {
+      var url = new URL(window.location.href);
+      url.searchParams.delete('q');
+      url.hash = '#/';
+      window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+    } catch (e) { /* 忽略 */ }
+    if ($('#q')) $('#q').value = '';
+    resultsEl.hidden = true;
+    resultsEl.innerHTML = '';
+    welcomeEl.hidden = false;
+    document.body.classList.remove('searching');
+    setStatus('');
+    route();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if ($('#q')) $('#q').blur();
+  }
+
   function init() {
     statusEl = $('#status');
     resultsEl = $('#results');
     welcomeEl = $('#welcome');
+
+    var brand = $('.brand');
+    if (brand) {
+      brand.addEventListener('click', function (e) {
+        e.preventDefault();
+        goHome();
+      });
+    }
 
     $('#search-form').addEventListener('submit', function (e) {
       e.preventDefault();

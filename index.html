@@ -7,7 +7,7 @@
 <meta name="description" content="深语录是一个深圳方言字音查询工具，收录南头、沙井、西乡粤语，沙头角、横岗客家话与坪山占米话六个方言点的字音资料，可按汉字或拼音检索。">
 <meta name="theme-color" content="#4169e1">
 <link rel="icon" href="assets/logo.jpg">
-<link rel="stylesheet" href="assets/style.css?v=20261208i">
+<link rel="stylesheet" href="assets/style.css?v=20261208k">
 </head>
 <body>
 
@@ -33,7 +33,7 @@
   <!-- ================= 查询 ================= -->
   <section id="view-query" class="wrap">
     <div class="hero">
-      <p class="hero-kicker">深圳本土方言 · 字音检索</p>
+      <p class="hero-kicker">字音检索</p>
       <h1>深圳方言，随手可查</h1>
       <p class="hero-sub">输入汉字查读音，可一次输入多个字；也能用拼音反查用字。</p>
 
@@ -73,6 +73,14 @@
           <li><b>按拼音反查</b>：输入 <code>baa1</code> 这样带调类数字的拼音，精确匹配；只输入 <code>baa</code> 则按不带调的拼音匹配。</li>
           <li><b>字形标准</b>：字表以大陆规范字形立目，早年按台港字形录入的写法已统一（牀→床、羣→群、麪→麵、髪→髮）。</li>
         </ul>
+      </div>
+
+      <h2 class="section-title" style="margin-top:36px">关于字音数据</h2>
+      <div class="panel">
+        <p>本站字音来自公开出版的方言志与调查报告，是这些著作中字表的<b>电子化转录</b>，属于「述而不作」：项目做的是把现成的记音整理成可检索的形式，方便查阅，并不是一次新的方言调查。读音照录原书，收录哪个字也照原书；同一个字取哪个字形，按大陆规范选定，因此字形不一定与原书一致。</p>
+        <p>因此，<b>数据未经母语人士逐条核对</b>，也<b>不作主观价值判断</b>——不评定某个读音的正误、优劣，也不判定它是否「标准」或「地道」。</p>
+        <p class="muted" style="margin-top:14px">数据来源：</p>
+        <ol class="refs" id="refs-query"></ol>
       </div>
     </div>
   </section>
@@ -140,6 +148,7 @@
 
     <div class="panel">
       <h2>收录情况</h2>
+      <p>本站字音来自公开出版的方言志与调查报告，是这些著作中字表的电子化转录，属于「述而不作」，并非新的方言调查；读音照录原书，字头字形按大陆规范统一。数据未经母语人士逐条核对，也不作主观价值判断。</p>
       <div class="table-scroll">
         <table class="scheme-table" id="about-points"></table>
       </div>
@@ -148,11 +157,11 @@
 
     <div class="panel">
       <h2>字形标准</h2>
-      <p>字表按大陆规范字形立目，标准是《通用规范汉字表》与《第一批异体字整理表》。转换用 OpenCC 的陆标词典（<code>t2cngov</code>，取自 Mainland_Traditional_Chinese_Converter 项目）批量完成，个别字在 <code>tools/char_override.json</code> 里人工处理并注明依据。查询时输入异体写法会先归一再匹配，「罵」「椏」「豬」都查得到。</p>
+      <p>字表按大陆规范字形立目，标准是《通用规范汉字表》与《第一批异体字整理表》。调整的是<b>同一个字取哪个字形</b>，不改变收录的是哪个字。转换用 OpenCC 的陆标词典（<code>t2cngov</code>，取自 Mainland_Traditional_Chinese_Converter 项目）批量完成，个别字在 <code>tools/char_override.json</code> 里人工处理并注明依据。查询时输入异体写法会先归一再匹配，「罵」「椏」「豬」都查得到。</p>
     </div>
 
     <div class="panel">
-      <h2>制作人员</h2>
+      <h2>初始参与人员</h2>
       <p>数据录入：陈熙元、王雅琪、王振辉</p>
       <p>网页版实现：陈熙元</p>
       <p class="muted">原项目的联系邮箱已停用。数据订正、补充或接手维护，请到本项目的 <a href="https://github.com/zenshinie/shenyulu-web" target="_blank" rel="noopener">GitHub 仓库</a>提 Issue。</p>
@@ -165,7 +174,7 @@
 
     <div class="panel">
       <h2>版权与免责</h2>
-      <p>字表由项目组根据公开出版物录入整理，版权归原作者与出版方。本项目仅作学习与研究用途，转载、引用或再发布请注明原始出处。方言读音存在个体差异，字表以所引文献的记音为准，仅供参考。</p>
+      <p>字表由项目组根据公开出版物录入整理，版权归原作者与出版方。本项目仅作学习与研究用途，转载、引用或再发布请注明原始出处。</p>
     </div>
   </section>
 
@@ -250,6 +259,6 @@
   </div>
 </footer>
 
-<script src="assets/app.js?v=20261208i"></script>
+<script src="assets/app.js?v=20261208k"></script>
 </body>
 </html>

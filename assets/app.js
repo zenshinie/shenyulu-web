@@ -152,11 +152,11 @@
   function loadData() {
     if (loadingPromise) return loadingPromise;
     loadingPromise = Promise.all([
-      fetch('data/dialects.json?v=20261208i').then(function (r) {
+      fetch('data/dialects.json?v=20261208k').then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
       }),
-      fetch('data/variants.json?v=20261208i').then(function (r) {
+      fetch('data/variants.json?v=20261208k').then(function (r) {
         return r.ok ? r.json() : null;
       }).catch(function () { return null; })
     ]).then(function (res) {
@@ -582,8 +582,11 @@
     var totalEl = $('#about-total');
     if (totalEl) totalEl.textContent = state.total.toLocaleString('zh-CN');
 
-    var refsEl = $('#refs');
-    if (refsEl) refsEl.innerHTML = REFS.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('');
+    var refsHtml = REFS.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('');
+    ['#refs', '#refs-query'].forEach(function (sel) {
+      var el = $(sel);
+      if (el) el.innerHTML = refsHtml;
+    });
 
     renderTables();
   }
@@ -771,7 +774,7 @@
   }
 
   // 拼音表单独加载，失败不影响主功能
-  fetch('data/pinyin.json?v=20261208i').then(function (r) { return r.ok ? r.json() : null; })
+  fetch('data/pinyin.json?v=20261208k').then(function (r) { return r.ok ? r.json() : null; })
     .then(function (data) {
       if (!data) return;
       state.pinyinTables = { initials: data.initials, finals: data.finals, tones: data.tones };

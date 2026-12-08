@@ -112,6 +112,32 @@ def extend_t2s(t2g, t2s):
     return t2s
 
 
+def extend_t2s_aliases(t2g, t2s, override=None):
+    """再补一层：目标字本身已是简体、不在 t2s 键里的异体（貍→狸、鞌→鞍）。
+
+    extend_t2s 只认「目标字在 t2s 里有条目」的情形，所以「貍」归到「狸」后
+    补不进 t2s——「狸」是简体，本来就不是 t2s 的键。这类字有 148 个，
+    输入异体写法就查不到。这里目标已是简体时取目标本身。
+
+    人工仲裁表里的字不参与：方言字「噉」被词典并到「啖」，
+    但它是独立的方言用字，归并过去就查不到本字了。
+
+    结果只用于前端的归一表（variants.json），不改写字表记录。
+    """
+    override = override or {}
+    added = 0
+    for src, dst in t2g.items():
+        if src in t2s or src in override or not dst:
+            continue
+        simp = t2s.get(dst) or dst
+        if simp != src:
+            t2s[src] = simp
+            added += 1
+    if added:
+        print(f"  · 查询表再补异体写法 {added} 条")
+    return t2s
+
+
 def read_csv_rows(path):
     """读取一份字表，返回干净的行列表（已去重、去空行）。"""
     with open(path, encoding="utf-8-sig", newline="") as fh:
@@ -260,6 +286,9 @@ def main():
 
     t2g, t2s, override = load_char_map()
     t2s = extend_t2s(t2g, t2s)
+    # 查询用的归一表：在 t2s 基础上再补「目标字已是简体」的异体（貍→狸、鞌→鞍），
+    # 只用于前端检索与 variants.json，不改写字表记录本身。
+    query_t2s = extend_t2s_aliases(t2g, dict(t2s), override)
 
     print(f"资料目录: {data_dir}")
     points, rows_by_point, total, dup_total = [], {}, 0, 0
@@ -330,7 +359,7 @@ def main():
             "generated": date.today().isoformat(),
             "note": "t2s：繁体 -> 简体，供前端归一后检索，简繁互查都靠它",
         },
-        "t2s": dict(sorted(t2s.items())),
+        "t2s": dict(sorted(query_t2s.items())),
     }
     with open(os.path.join(args.out, "variants.json"), "w", encoding="utf-8") as fh:
         json.dump(variants, fh, ensure_ascii=False, separators=(",", ":"))

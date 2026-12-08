@@ -62,10 +62,11 @@ a:hover { text-decoration: underline; }
   height: 64px;
 }
 
-.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); flex: none; }
 .brand:hover { text-decoration: none; }
 .brand img {
   width: 36px; height: 36px;
+  flex: none;
   border-radius: 9px;
   object-fit: cover;
   box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
@@ -76,6 +77,7 @@ a:hover { text-decoration: underline; }
   font-size: 19px;
   letter-spacing: .06em;
   line-height: 1.2;
+  white-space: nowrap;
 }
 .brand em {
   display: block;
@@ -765,7 +767,9 @@ body.searching .search { margin-top: 0; }
   .wrap { width: calc(100% - 28px); }
   .site-header .wrap { height: 58px; }
   .brand em { display: none; }
-  .site-nav a { padding: 6px 9px; font-size: 13px; }
+  .brand strong { font-size: 17px; letter-spacing: .04em; }
+  .site-nav { gap: 0; }
+  .site-nav a { padding: 6px 8px; font-size: 13px; }
   .hero { padding: 34px 0 20px; }
   .search { flex-wrap: nowrap; gap: 8px; }
   .search input { flex: 1 1 auto; width: auto; }
@@ -806,6 +810,12 @@ body.searching .search { margin-top: 0; }
   .py-table th:last-child, .py-table td:last-child { padding-right: 14px; }
 
   .page { padding: 30px 0 48px; }
+
+  /* 极窄屏（老机型）：标识只留 logo，免得被挤成竖排 */
+  @media (max-width: 359px) {
+    .brand strong { display: none; }
+    .site-nav a { padding: 6px 7px; font-size: 12.5px; }
+  }
   .panel { padding: 18px 16px; }
   .site-footer .wrap { display: block; }
   .site-footer p + p { margin-top: 6px; }

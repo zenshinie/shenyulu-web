@@ -150,17 +150,6 @@ node tools/build_char_map.mjs --data-dir /path/to/深圳方言
 
 提交方式：fork → 改 → 提 Pull Request。只改数据的话，附上 CSV 的改动说明即可；改代码请顺手在本地跑一遍两个查询场景（汉字含繁简、拼音）。
 
-## 从微信小程序迁移的说明
-
-原小程序基于微信云开发，迁移时做了以下替换：
-
-| 原实现 | 现实现 |
-| --- | --- |
-| 云开发数据库六个 collection | 静态 `data/dialects.json`，前端建索引 |
-| `cnchar` + `cnchar-trad` 做简繁转换 | 预生成的 `data/variants.json`（OpenCC 派生，覆盖 CJK 基本区） |
-| 腾讯地图标注各点读音 | 内嵌 SVG 示意图，不依赖地图 key，也不会卡审核 |
-| 云存储里的说明长图 | 说明内容直接写成 HTML，不再引用图片 |
-
 ## 数据来源
 
 字表由项目组根据以下出版物录入整理：

@@ -333,7 +333,7 @@
       if (!rows.length) {
         body += '<div class="pron-row empty" data-pid="' + p.id + '">' +
           '<div class="point ' + cls + '"><span class="dot"></span><span class="name">' + esc(p.name) + '</span></div>' +
-          '<div class="ipa">—</div><div class="pinyin">未收录</div>' +
+          '<div class="pinyin">未收录</div><div class="ipa">—</div>' +
           '<div class="note"></div></div>';
         return;
       }
@@ -342,8 +342,8 @@
           '<div class="point ' + cls + '">' +
             (i === 0 ? '<span class="dot"></span><span class="name">' + esc(p.name) + '</span>' : '') +
           '</div>' +
-          '<div class="ipa">' + (row[4] ? esc(row[4]) : '—') + '</div>' +
           '<div class="pinyin">' + esc(row[3]) + '</div>' +
+          '<div class="ipa">' + (row[4] ? esc(row[4]) : '—') + '</div>' +
           '<div class="note">' + (row[5] ? esc(row[5]) : '') + '</div>' +
         '</div>';
       });
@@ -397,7 +397,7 @@
         '<span class="count">' + rows.length + ' 条</span>' +
       '</div>' +
       '<table class="py-table"><thead><tr>' +
-        '<th>繁</th><th>简</th><th>IPA</th><th>拼音</th><th>备注</th>' +
+        '<th>繁</th><th>简</th><th>拼音</th><th>IPA</th><th>备注</th>' +
       '</tr></thead><tbody>';
 
     rows.forEach(function (row, i) {
@@ -405,8 +405,8 @@
       html += '<tr' + hidden + '>' +
         '<td class="t-char">' + esc(row[0]) + '</td>' +
         '<td class="t-char">' + esc(row[1]) + '</td>' +
-        '<td class="t-ipa">' + esc(row[4]) + '</td>' +
         '<td class="t-py">' + esc(row[3]) + '</td>' +
+        '<td class="t-ipa">' + esc(row[4]) + '</td>' +
         '<td class="t-note">' + esc(row[5] || '') + '</td>' +
       '</tr>';
     });

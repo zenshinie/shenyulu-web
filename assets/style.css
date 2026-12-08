@@ -276,7 +276,7 @@ body.searching .search { margin-top: 0; }
 
 .pron-row {
   display: grid;
-  grid-template-columns: 104px 186px 152px minmax(0, 1fr);
+  grid-template-columns: 104px 112px 186px minmax(0, 1fr);
   gap: 12px;
   align-items: baseline;
   padding: 9px 0;
@@ -795,7 +795,7 @@ body.searching .search { margin-top: 0; }
   .read-name { font-size: 13.5px; }
 
   .pron-row {
-    grid-template-columns: 52px 88px 60px minmax(0, 1fr);
+    grid-template-columns: 52px 60px 88px minmax(0, 1fr);
     grid-template-areas: none;
     gap: 8px;
     padding: 10px 0;
@@ -807,7 +807,7 @@ body.searching .search { margin-top: 0; }
   .pron-row .note { grid-area: auto; text-align: left; font-size: 12.5px; line-height: 1.45; }
   .pron-row .note:empty { display: none; }
 
-  .py-table th:nth-child(3), .py-table td:nth-child(3) { display: none; }
+  .py-table th:nth-child(4), .py-table td:nth-child(4) { display: none; }
   .py-table { font-size: 14px; }
   .py-table th:first-child, .py-table td:first-child { padding-left: 14px; }
   .py-table th:last-child, .py-table td:last-child { padding-right: 14px; }

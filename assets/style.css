@@ -133,6 +133,8 @@ body.searching .search { margin-top: 0; }
   color: var(--muted);
   font-size: 15px;
 }
+/* 窄屏换行时不要把一个方言点的名字拆开（「坪山 / 的占米话」） */
+.hero-sub .nw { white-space: nowrap; }
 
 /* ---------- search ---------- */
 

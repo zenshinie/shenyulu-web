@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>深语录 · 深圳方言字音查询</title>
+<meta name="description" content="深语录是一个深圳方言字音查询工具，收录南头、沙井、西乡粤语，沙头角、横岗客家话与坪山占米话六个方言点的字音资料，可按汉字或拼音检索。">
+<meta name="theme-color" content="#4169e1">
+<link rel="icon" href="assets/logo.jpg">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="#/">
+      <img src="assets/logo.jpg" alt="深语录">
+      <span class="brand-text">
+        <strong>深语录</strong>
+        <em>深圳方言字音查询</em>
+      </span>
+    </a>
+    <nav class="site-nav">
+      <a href="#/" data-nav="query">查询</a>
+      <a href="#/scheme" data-nav="scheme">拼音方案</a>
+      <a href="#/about" data-nav="about">说明</a>
+      <a href="#/contribute" data-nav="contribute">参与</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ================= 查询 ================= -->
+  <section id="view-query" class="wrap">
+    <div class="hero">
+      <p class="hero-kicker">六种深圳本土方言 · 字音检索</p>
+      <h1>一个字，六种深圳口音</h1>
+      <p class="hero-sub">南头、沙井、西乡的粤语，沙头角、横岗的客家话，坪山的占米话。输入汉字查读音，输入拼音反查用字。</p>
+
+      <form class="search" id="search-form" role="search">
+        <input id="q" name="q" type="search" autocomplete="off" spellcheck="false"
+               placeholder="汉字或拼音，如 深 / 錶 / baa1">
+        <button type="submit">查询</button>
+      </form>
+
+      <div class="examples" id="examples">
+        <span class="hint">试试</span>
+        <button type="button" data-q="深">深</button>
+        <button type="button" data-q="圳">圳</button>
+        <button type="button" data-q="食">食</button>
+        <button type="button" data-q="你">你</button>
+        <button type="button" data-q="錶">錶</button>
+        <button type="button" data-q="baa1">baa1</button>
+      </div>
+    </div>
+
+    <div id="status" class="status" hidden></div>
+
+    <div id="results" class="results" hidden></div>
+
+    <div id="welcome" class="welcome" hidden>
+      <h2 class="section-title">六个方言点</h2>
+      <p class="section-sub">字表按方言点分别收录，同一个字在不同点可能有多种读音，备注里会说明使用场景。点地图上的标记可以跳到该点的说明。</p>
+
+      <div class="map-card" id="dialect-map"></div>
+
+      <div class="points-list" id="points-list"></div>
+
+      <h2 class="section-title" style="margin-top:36px">怎么查</h2>
+      <div class="panel">
+        <ul>
+          <li><b>按汉字查读音</b>：输入一个或多个汉字。输入的写法会先归一到简体，再把该简体下的各种字形一起列出——查「表」会同时给出「表」和「錶」，查「裡」会同时给出「裏」和「里」。</li>
+          <li><b>按拼音反查</b>：输入 <code>baa1</code> 这样带调类数字的拼音，精确匹配；只输入 <code>baa</code> 则按不带调的拼音匹配。</li>
+          <li><b>字形标准</b>：字表以大陆规范字形立目，早年按台港字形录入的写法已统一（牀→床、羣→群、麪→麵、髪→髮）。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 拼音方案 ================= -->
+  <section id="view-scheme" class="wrap page" hidden>
+    <h1>拼音方案</h1>
+    <p class="lede">为便于比较，各方言点使用统一的拼音方案。声韵母基于香港语言学学会粤语拼音方案（粤拼）扩展，声调用 1–8 表示调类；某调类分上下时，加 <b>h</b> 表示后者，小称调加 <b>s</b>。目前只有南头、沙井两地阴平分上下，所以 <b>1</b> 是上阴平、<b>1h</b> 是下阴平。</p>
+
+    <div class="panel">
+      <h2>声母</h2>
+      <p class="muted">左列为统一拼音，右侧为各方言点对应的国际音标。</p>
+      <div class="table-scroll" id="table-initials"></div>
+    </div>
+
+    <div class="panel">
+      <h2>韵母</h2>
+      <p class="muted">同一拼音在不同方言点可能对应不同音值，空白表示该点无此韵母。</p>
+      <div class="table-scroll" id="table-finals"></div>
+    </div>
+
+    <div class="panel">
+      <h2>声调</h2>
+      <p class="muted">表中数值为各方言点各调类的实际调值。</p>
+      <div class="table-scroll" id="table-tones"></div>
+    </div>
+  </section>
+
+  <!-- ================= 说明 ================= -->
+  <section id="view-about" class="wrap page" hidden>
+    <h1>关于深语录</h1>
+    <p class="lede">深圳不只有普通话和广州话。本土的粤语、客家话与占米话在这里并存了很久，却很少被系统地记录、检索。深语录想做的，是把这些散落在论文和方志里的字音，做成一个随手能查的工具。</p>
+
+    <div class="panel">
+      <h2>这是什么</h2>
+      <p>深语录最初是北京大学深圳研究生院几位同学一起做的微信小程序，把深圳方言的相关资料电子化，以便母语者和爱好者学习研究。项目后来停止维护，小程序每年的认证费用与云开发费用也不再划算，于是改为纯静态网页：没有后端、没有数据库，托管在 GitHub Pages 上，零成本长期可用。</p>
+      <p>目前提供<b>字音查询</b>：在查询界面输入一个或多个汉字，可以查看各方言点的读音；也可以输入拼音反查汉字，只输入声韵母则模糊声调。查询结果同时给出国际音标（IPA）与拼音注音。词汇查询仍在计划中。</p>
+    </div>
+
+    <div class="panel">
+      <h2>时间线</h2>
+      <ol class="timeline">
+        <li>
+          <span class="tl-date">2019.09.12</span>
+          <b>项目发起</b>
+          <p>在北京大学深圳研究生院读书的几位同学，开始把散落在论文与方志里的深圳方言字音整理成电子字表。</p>
+        </li>
+        <li>
+          <span class="tl-date">2020.02.10</span>
+          <b>微信小程序上线</b>
+          <p>「深语录」正式发布，提供字音、拼音与词汇查询，六个方言点一并收录。</p>
+        </li>
+        <li>
+          <span class="tl-date">2020—2026</span>
+          <b>累计 148 位用户</b>
+          <p>六年里小程序累计服务 148 位用户。</p>
+        </li>
+        <li>
+          <span class="tl-date">2026.12.01</span>
+          <b>停止维护，改为网页</b>
+          <p>小程序停止维护，年审与云开发费用不再划算。数据迁出，改为托管在 GitHub Pages 上的纯静态站，交回社区继续完善。</p>
+        </li>
+      </ol>
+    </div>
+
+    <div class="panel">
+      <h2>收录情况</h2>
+      <div class="table-scroll">
+        <table class="scheme-table" id="about-points"></table>
+      </div>
+      <p class="muted" style="margin-top:12px">共 <b id="about-total">—</b> 条字音记录。来源编号对应文末参考文献。</p>
+    </div>
+
+    <div class="panel">
+      <h2>字形标准</h2>
+      <p>字表按大陆规范字形立目，标准是《通用规范汉字表》与《第一批异体字整理表》。转换用 OpenCC 的陆标词典（<code>t2cngov</code>，取自 Mainland_Traditional_Chinese_Converter 项目）批量完成，个别字在 <code>tools/char_override.json</code> 里人工处理并注明依据。查询时输入异体写法会先归一再匹配，「罵」「椏」「豬」都查得到。</p>
+    </div>
+
+    <div class="panel">
+      <h2>制作人员</h2>
+      <p>数据录入：陈熙元、王雅琪、王振辉</p>
+      <p>程序制作：陈熙元</p>
+      <p class="muted">原项目的联系邮箱已停用。数据订正、补充或接手维护，请在本项目的 GitHub 仓库提 Issue。</p>
+    </div>
+
+    <div class="panel">
+      <h2>参考文献</h2>
+      <ol class="refs" id="refs"></ol>
+    </div>
+
+    <div class="panel">
+      <h2>版权与免责</h2>
+      <p>字表由项目组根据公开出版物录入整理，版权归原作者与出版方。本项目仅作学习与研究用途，转载、引用或再发布请注明原始出处。方言读音存在个体差异，字表以所引文献的记音为准，仅供参考。</p>
+    </div>
+  </section>
+
+  <!-- ================= 参与 ================= -->
+  <section id="view-contribute" class="wrap page" hidden>
+    <h1>继续做下去</h1>
+    <p class="lede">这个项目已经转为公开维护。代码是纯静态的 HTML / CSS / JavaScript，数据是几个 JSON 文件，任何人 clone 下来就能改，改完提 PR 即可。</p>
+
+    <div class="panel">
+      <h2>为什么改成网页</h2>
+      <ul>
+        <li>小程序需要每年认证、需要云开发环境，人一离开就容易断掉。</li>
+        <li>网页托管在 GitHub Pages 上不花钱，也不需要域名和服务器。</li>
+        <li>数据以 CSV / JSON 存放，谁都可以校对、补充、复用。</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2>本地运行</h2>
+      <p>不需要安装任何依赖，只要一个静态服务器（直接双击 HTML 会因为浏览器的跨域限制读不到数据）：</p>
+      <pre><code>python -m http.server 8000
+# 然后打开 http://localhost:8000</code></pre>
+      <p class="muted">也可以用 <code>npx serve</code>、VS Code 的 Live Server 等任意静态服务器。</p>
+    </div>
+
+    <div class="panel">
+      <h2>目录结构</h2>
+      <pre><code>shenyulu-web/
+├── index.html            页面骨架与文案
+├── assets/
+│   ├── style.css         样式
+│   ├── app.js            查询逻辑、地图与页面渲染
+│   └── logo.jpg
+├── data/                 由脚本生成，不要手改
+│   ├── dialects.json     六个方言点的字音条目
+│   ├── variants.json     繁体 → 简体，供繁简互查
+│   └── pinyin.json       声母 / 韵母 / 声调表
+└── tools/
+    ├── build_data.py     从 CSV / XLSX 生成 data/*.json
+    ├── char_map.json     字形映射（台港写法 → 大陆规范）
+    ├── char_override.json 人工覆盖，逐字校正用
+    └── build_char_map.mjs 重新生成 char_map.json（可选）</code></pre>
+    </div>
+
+    <div class="panel">
+      <h2>更新字表</h2>
+      <p>字表的源头是六份 CSV（字段：<code>fanti, jianti, pinyin2, pinyin, ipa, beizhu</code>）。修改后在项目根目录执行：</p>
+      <pre><code>python tools/build_data.py --data-dir /path/to/深圳方言</code></pre>
+      <p>脚本会按字形映射表规范化繁体列，重新生成 <code>data/</code> 下的三个 JSON，并打印每个方言点的收录条数与替换统计。读取 xlsx 需要 <code>openpyxl</code>，只处理 CSV 时无需安装。</p>
+      <p class="muted">如果新字表里出现了原先没有的字，且这个字也需要按大陆字形规范改写，需要重跑一次 <code>tools/build_char_map.mjs</code>（需要 Node 与 opencc-wasm，具体见脚本头部注释）。也可以在 <code>char_override.json</code> 里直接手写一条。</p>
+    </div>
+
+    <div class="panel">
+      <h2>可以做的事</h2>
+      <ul>
+        <li><b>数据校对</b>：字表来自出版物录入，错字、错标、缺字都在所难免，逐条核对最有价值。</li>
+        <li><b>补充方言点</b>：大鹏话、南澳客家话等尚未收录，新增一个点只需在 <code>build_data.py</code> 的 <code>POINTS</code> 里加一行、在地图里加一个坐标。</li>
+        <li><b>地图</b>：现在的轮廓取自阿里云 DataV·GeoAtlas 的深圳市边界并做了简化，有 GIS 能力可以换成更精细的边界、分区着色，或加上海域与比例尺。</li>
+        <li><b>词汇查询</b>：原小程序的「词汇」页一直空着，如果有词表数据，可以直接接进现在的检索逻辑。</li>
+        <li><b>发音音频</b>：欢迎母语者贡献录音，做成可点击播放的读音。</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h2>数据与版权</h2>
+      <p>字表由项目组根据公开出版物录入整理，版权归原作者与出版方。本项目仅作学习与研究用途，转载、引用或再发布请注明原始出处（见 <a href="#/about">说明</a> 页参考文献）。代码部分可以自由使用。</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>深语录 · 深圳方言字音查询</p>
+    <p>字表整理自公开出版物，仅供学习研究 · 页面为纯静态站点</p>
+  </div>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

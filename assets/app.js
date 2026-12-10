@@ -153,11 +153,11 @@
   function loadData() {
     if (loadingPromise) return loadingPromise;
     loadingPromise = Promise.all([
-      fetch('data/dialects.json?v=20261208s').then(function (r) {
+      fetch('data/dialects.json?v=20261208t').then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
       }),
-      fetch('data/variants.json?v=20261208s').then(function (r) {
+      fetch('data/variants.json?v=20261208t').then(function (r) {
         return r.ok ? r.json() : null;
       }).catch(function () { return null; })
     ]).then(function (res) {
@@ -822,7 +822,7 @@
   }
 
   // 拼音方案（声母 / 韵母 / 声调）单独加载，失败不影响查字
-  fetch('data/scheme.json?v=20261208s').then(function (r) { return r.ok ? r.json() : null; })
+  fetch('data/scheme.json?v=20261208t').then(function (r) { return r.ok ? r.json() : null; })
     .then(function (data) {
       if (!data) return;
       state.scheme = data;

@@ -578,6 +578,7 @@ body.searching .search { margin-top: 0; }
   font-size: clamp(24px, 3.6vw, 32px);
 }
 .page .lede { margin: 0 0 30px; color: var(--muted); max-width: 720px; }
+.page .lede + .lede { margin-top: -14px; }
 
 .panel {
   margin: 0 0 20px;

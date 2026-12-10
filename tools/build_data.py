@@ -7,7 +7,6 @@
 
   data/dialects.json   六个方言点的字音条目（紧凑数组，按方言点分组）
   data/variants.json   字形对照（繁体 -> 简体），供前端做繁简互查
-  data/pinyin.json     声母 / 韵母 / 声调对照表
 
 字音条目字段顺序与原始 CSV 一致：
   [fanti, jianti, pinyin2, pinyin, ipa, beizhu]
@@ -29,13 +28,12 @@
   python tools/build_data.py --data-dir "D:/BaiduSyncdisk/语言学习/深圳方言"
   python tools/build_data.py --data-dir ../深圳方言 --out data
 
-依赖：openpyxl 仅在读取 xlsx 时需要；缺失时跳过拼音对照表，
-仍可生成 dialects.json。
+只依赖标准库。拼音方案（声母 / 韵母 / 声调）的排布在 data/scheme.json，
+手工维护，不由本脚本生成。
 """
 
 import argparse
 import csv
-import glob
 import json
 import os
 import re
@@ -194,77 +192,6 @@ def normalize(text, t2g, override=None):
     return "".join(out), changes
 
 
-def sheet_to_table(ws):
-    """把工作表转成二维字符串数组，去掉全空行 / 全空列。"""
-    rows = []
-    for row in ws.iter_rows(values_only=True):
-        cells = ["" if c is None else str(c).strip() for c in row]
-        if any(cells):
-            rows.append(cells)
-    if not rows:
-        return []
-    width = max(len(r) for r in rows)
-    rows = [r + [""] * (width - len(r)) for r in rows]
-    keep = [i for i in range(width) if any(r[i] for r in rows)]
-    return [[r[i] for i in keep] for r in rows]
-
-
-def load_pinyin_tables(data_dir):
-    """读取「深圳方言拼音对照表.xlsx」的声母 / 韵母 / 声调三张表。"""
-    paths = [p for p in glob.glob(os.path.join(data_dir, "**", "*拼音对照表*.xlsx"), recursive=True)
-             if not os.path.basename(p).startswith("~$")]
-    if not paths:
-        print("  ! 没找到拼音对照表，跳过")
-        return {}
-    try:
-        import openpyxl
-    except ImportError:
-        print("  ! 未安装 openpyxl，跳过拼音对照表")
-        return {}
-
-    out = {}
-    wb = openpyxl.load_workbook(paths[0], read_only=True, data_only=True)
-    mapping = {"声母": "initials", "韵母": "finals", "声调": "tones"}
-    for ws in wb.worksheets:
-        key = mapping.get(ws.title.strip())
-        if key:
-            out[key] = reorder_columns(sheet_to_table(ws), drop_empty=(key == "finals"))
-    wb.close()
-    if "tones" in out:
-        # 六个点里入声不分上下：去掉只存在于参考点的「下阴入 7h」，
-        # 「（上）阴入」直接写成「阴入」。阴平确实分上下，保留原样。
-        head, rows = out["tones"][0], out["tones"][1:]
-        rows = [r for r in rows if str(r[1]).strip() != "7h"]
-        for r in rows:
-            if str(r[0]).strip() == "（上）阴入":
-                r[0] = "阴入"
-        out["tones"] = [head] + rows
-    return out
-
-
-def reorder_columns(table, drop_empty=False):
-    """把表格的方言点列按 POINTS 的顺序排好，并丢掉无关的参考点列。"""
-    if not table:
-        return table
-    order = [p[2] for p in POINTS]
-    head = table[0]
-    idx = {name: i for i, name in enumerate(head)}
-    # 表头前几列的固定字段（拼音 / 调名 / 符号），其余非本表方言点的列一律丢弃
-    leads = [i for i, name in enumerate(head) if name in ("拼音", "调名", "符号")]
-    out = [[head[i] for i in leads] + order]
-    for row in table[1:]:
-        cells = [row[i] if i < len(row) else "" for i in leads]
-        for name in order:
-            j = idx.get(name)
-            cells.append(row[j] if j is not None and j < len(row) else "")
-        # 原表还带参考点列；丢掉这些列后，
-        # 六个点全空的韵母只是参考点专用的拼写，本项目的韵母表里不列。
-        # 声母 / 声调表不按「六点全空」删行：声调表的行首调名与符号
-        # 是方案本身的一部分，具体取舍在 load_pinyin_tables 里处理。
-        if drop_empty and not any(str(c).strip() for c in cells[len(leads):]):
-            continue
-        out.append(cells)
-    return out
 
 
 def main():
@@ -363,12 +290,6 @@ def main():
     }
     with open(os.path.join(args.out, "variants.json"), "w", encoding="utf-8") as fh:
         json.dump(variants, fh, ensure_ascii=False, separators=(",", ":"))
-
-    tables = load_pinyin_tables(data_dir)
-    if tables:
-        with open(os.path.join(args.out, "pinyin.json"), "w", encoding="utf-8") as fh:
-            json.dump({"meta": {"generated": date.today().isoformat()}, **tables},
-                      fh, ensure_ascii=False, separators=(",", ":"))
 
     print(f"\n完成：{total} 条字音记录，{len(points)} 个方言点，去重 {dup_total + sum(merges.values())} 条")
     print(f"字形规范化：{changed_rows} 行被改写，涉及 {len(change_counter)} 个字形")

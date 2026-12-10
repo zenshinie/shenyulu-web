@@ -7,7 +7,7 @@
 <meta name="description" content="深语录是一个深圳方言字音查询工具，收录南头、沙井、西乡粤语，沙头角、横岗客家话与坪山占米话六个方言点的字音资料，可按汉字或拼音检索。">
 <meta name="theme-color" content="#4169e1">
 <link rel="icon" href="assets/logo.jpg">
-<link rel="stylesheet" href="assets/style.css?v=20261208n">
+<link rel="stylesheet" href="assets/style.css?v=20261208o">
 </head>
 <body>
 
@@ -218,7 +218,7 @@
 ├── data/                 由脚本生成，不要手改
 │   ├── dialects.json     六个方言点的字音条目
 │   ├── variants.json     繁体 → 简体，供繁简互查
-│   └── pinyin.json       声母 / 韵母 / 声调表
+│   └── scheme.json       声母 / 韵母 / 声调表（手工维护）
 └── tools/
     ├── build_data.py     从 CSV / XLSX 生成 data/*.json
     ├── char_map.json     字形映射（台港写法 → 大陆规范）
@@ -230,7 +230,7 @@
       <h2>更新字表</h2>
       <p>字表的源头是六份 CSV（字段：<code>fanti, jianti, pinyin2, pinyin, ipa, beizhu</code>）。修改后在项目根目录执行：</p>
       <pre><code>python tools/build_data.py --data-dir /path/to/深圳方言</code></pre>
-      <p>脚本会按字形映射表规范化繁体列，重新生成 <code>data/</code> 下的三个 JSON，并打印每个方言点的收录条数与替换统计。读取 xlsx 需要 <code>openpyxl</code>，只处理 CSV 时无需安装。</p>
+      <p>脚本会按字形映射表规范化繁体列，重新生成 <code>data/</code> 下的字表与变体表，并打印每个方言点的收录条数与替换统计。</p>
       <p class="muted">如果新字表里出现了原先没有的字，且这个字也需要按大陆字形规范改写，需要重跑一次 <code>tools/build_char_map.mjs</code>（需要 Node 与 opencc-wasm，具体见脚本头部注释）。也可以在 <code>char_override.json</code> 里直接手写一条。</p>
     </div>
 
@@ -259,6 +259,6 @@
   </div>
 </footer>
 
-<script src="assets/app.js?v=20261208n"></script>
+<script src="assets/app.js?v=20261208o"></script>
 </body>
 </html>

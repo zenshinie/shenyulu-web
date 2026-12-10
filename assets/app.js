@@ -15,8 +15,7 @@
     pyIndex: new Map(),     // 带调拼音 -> [{ pid, row }]
     py2Index: new Map(),    // 不带调拼音 -> [{ pid, row }]
     t2s: {},                // 繁体 -> 简体
-    pinyinTables: null,     // 声母 / 韵母（拼音 × 六点）、声调
-    scheme: null,           // 声母 / 韵母的整合排布（按音类，来自 scheme.json）
+    scheme: null,           // 声母 / 韵母 / 声调（按音类排布，来自 scheme.json）
     total: 0,
     ready: false
   };
@@ -154,11 +153,11 @@
   function loadData() {
     if (loadingPromise) return loadingPromise;
     loadingPromise = Promise.all([
-      fetch('data/dialects.json?v=20261208n').then(function (r) {
+      fetch('data/dialects.json?v=20261208o').then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
       }),
-      fetch('data/variants.json?v=20261208n').then(function (r) {
+      fetch('data/variants.json?v=20261208o').then(function (r) {
         return r.ok ? r.json() : null;
       }).catch(function () { return null; })
     ]).then(function (res) {
@@ -617,13 +616,6 @@
     return '紫色';
   }
 
-  function shortPointName(name) {
-    for (var i = 0; i < state.points.length; i++) {
-      if (state.points[i].full === name) return state.points[i].name;
-    }
-    return name;
-  }
-
   /* 方案表的一行：首格是分组名，其后每两格为一组「拼音 + 音标」；
      两格都空时并成一格，免得表格出现碎空格 */
   function schemeRow(cells) {
@@ -647,49 +639,39 @@
       '<tbody>' + rows + '</tbody></table>';
   }
 
-  /* 没有 scheme.json 时退回旧的「拼音 × 六点」表，页面不至于空着 */
-  function legacyTable(table) {
-    if (!table || !table.length) return '';
-    var head = table[0].map(function (c) {
-      return '<th>' + esc(shortPointName(c)) + '</th>';
-    }).join('');
-    var rows = table.slice(1).map(function (r) {
-      return '<tr>' + r.map(function (c) {
-        return '<td>' + esc(c) + '</td>';
-      }).join('') + '</tr>';
-    }).join('');
-    return '<table class="scheme-table">' +
-      '<thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table>';
+  /* 声调表的一行：调名、符号，再接各点的实际调值 */
+  function toneRow(r) {
+    var out = '<th class="rowlab" scope="row">' + esc(r[0]) + '</th>' +
+      '<td class="sym">' + esc(r[1] || '') + '</td>';
+    for (var i = 2; i < r.length; i++) {
+      out += '<td class="val">' + esc(r[i] || '') + '</td>';
+    }
+    return '<tr>' + out + '</tr>';
   }
 
   function renderTables() {
     var s = state.scheme;
+    if (!s) return;
 
     var iniHost = document.getElementById('table-initials');
-    if (iniHost) {
-      if (s && s.initials) {
-        var cols = s.initials.cols.map(function (c) {
-          return '<th colspan="2">' + esc(c) + '</th>';
-        }).join('');
-        iniHost.innerHTML = tableHtml('<th class="rowlab">声母</th>' + cols,
-          s.initials.rows.map(schemeRow).join(''), true);
-      } else if (state.pinyinTables) {
-        iniHost.innerHTML = legacyTable(state.pinyinTables.initials);
-      }
+    if (iniHost && s.initials) {
+      var cols = s.initials.cols.map(function (c) {
+        return '<th colspan="2">' + esc(c) + '</th>';
+      }).join('');
+      iniHost.innerHTML = tableHtml('<th class="rowlab">声母</th>' + cols,
+        s.initials.rows.map(schemeRow).join(''), true);
     }
 
     var finHost = document.getElementById('table-finals');
-    if (finHost) {
-      if (s && s.finals) {
-        finHost.innerHTML = tableHtml('', s.finals.rows.map(schemeRow).join(''));
-      } else if (state.pinyinTables) {
-        finHost.innerHTML = legacyTable(state.pinyinTables.finals);
-      }
+    if (finHost && s.finals) {
+      finHost.innerHTML = tableHtml('', s.finals.rows.map(schemeRow).join(''));
     }
 
     var toneHost = document.getElementById('table-tones');
-    if (toneHost && state.pinyinTables && state.pinyinTables.tones) {
-      toneHost.innerHTML = legacyTable(state.pinyinTables.tones);
+    if (toneHost && s.tones) {
+      var head = '<th class="rowlab">调类</th><th class="sym">符号</th>' +
+        s.tones.cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('');
+      toneHost.innerHTML = tableHtml(head, s.tones.rows.map(toneRow).join(''), true);
     }
   }
 
@@ -839,17 +821,13 @@
     });
   }
 
-  // 拼音表与方案排布单独加载，失败不影响主功能
-  Promise.all([
-    fetch('data/pinyin.json?v=20261208n').then(function (r) { return r.ok ? r.json() : null; }),
-    fetch('data/scheme.json?v=20261208n').then(function (r) { return r.ok ? r.json() : null; })
-  ]).then(function (res) {
-    if (res[0]) {
-      state.pinyinTables = { initials: res[0].initials, finals: res[0].finals, tones: res[0].tones };
-    }
-    if (res[1]) state.scheme = res[1];
-    if (state.ready) renderTables();
-  }).catch(function () { /* 忽略 */ });
+  // 拼音方案（声母 / 韵母 / 声调）单独加载，失败不影响查字
+  fetch('data/scheme.json?v=20261208o').then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (data) {
+      if (!data) return;
+      state.scheme = data;
+      if (state.ready) renderTables();
+    }).catch(function () { /* 忽略 */ });
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

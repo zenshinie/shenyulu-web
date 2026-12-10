@@ -761,6 +761,13 @@ body.searching .search { margin-top: 0; }
   color: var(--muted);
 }
 .scheme-table.matrix td.void { background: #fcfcfe; }
+.scheme-table.matrix th.sym,
+.scheme-table.matrix td.sym {
+  width: 52px;
+  color: var(--ink-2);
+  font-family: var(--ipa);
+}
+.scheme-table.matrix td.val { font-family: var(--ipa); }
 
 .figure { margin: 0; }
 .figure img {

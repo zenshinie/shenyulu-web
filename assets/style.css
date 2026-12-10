@@ -724,6 +724,44 @@ body.searching .search { margin-top: 0; }
 }
 .scheme-table td { font-family: var(--ipa); }
 
+/* 拼音方案的整合表：声母 / 韵母按音类占位，拼音与音标成对出现 */
+.scheme-table.matrix {
+  min-width: 420px;
+  font-size: 14px;
+}
+.scheme-table.matrix.wide { min-width: 760px; }
+.scheme-table.matrix th,
+.scheme-table.matrix td {
+  padding: 7px 6px;
+  text-align: center;
+}
+.scheme-table.matrix th.rowlab {
+  width: 64px;
+  background: #f4f6fd;
+  color: var(--ink-2);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  border-right: 1px solid var(--line);
+  box-shadow: 1px 0 0 0 var(--line);
+}
+.scheme-table.matrix thead th.rowlab { z-index: 2; }
+.scheme-table.matrix thead th { font-size: 12.5px; }
+.scheme-table.matrix td.py {
+  width: 46px;
+  font-family: var(--sans);
+  font-weight: 500;
+}
+.scheme-table.matrix td.ipa {
+  width: 60px;
+  color: var(--muted);
+}
+.scheme-table.matrix td.void { background: #fcfcfe; }
+
 .figure { margin: 0; }
 .figure img {
   display: block;

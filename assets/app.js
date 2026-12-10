@@ -15,6 +15,8 @@
     pyIndex: new Map(),     // 带调拼音 -> [{ pid, row }]
     py2Index: new Map(),    // 不带调拼音 -> [{ pid, row }]
     t2s: {},                // 繁体 -> 简体
+    pinyinTables: null,     // 声母 / 韵母（拼音 × 六点）、声调
+    scheme: null,           // 声母 / 韵母的整合排布（按音类，来自 scheme.json）
     total: 0,
     ready: false
   };
@@ -152,11 +154,11 @@
   function loadData() {
     if (loadingPromise) return loadingPromise;
     loadingPromise = Promise.all([
-      fetch('data/dialects.json?v=20261208k').then(function (r) {
+      fetch('data/dialects.json?v=20261208n').then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
       }),
-      fetch('data/variants.json?v=20261208k').then(function (r) {
+      fetch('data/variants.json?v=20261208n').then(function (r) {
         return r.ok ? r.json() : null;
       }).catch(function () { return null; })
     ]).then(function (res) {
@@ -615,23 +617,80 @@
     return '紫色';
   }
 
+  function shortPointName(name) {
+    for (var i = 0; i < state.points.length; i++) {
+      if (state.points[i].full === name) return state.points[i].name;
+    }
+    return name;
+  }
+
+  /* 方案表的一行：首格是分组名，其后每两格为一组「拼音 + 音标」；
+     两格都空时并成一格，免得表格出现碎空格 */
+  function schemeRow(cells) {
+    var out = '<th class="rowlab" scope="row">' + esc(cells[0]) + '</th>';
+    for (var i = 1; i < cells.length; i += 2) {
+      var py = cells[i] || '';
+      var ipa = cells[i + 1] || '';
+      if (!py && !ipa) {
+        out += '<td class="void" colspan="2"></td>';
+      } else {
+        out += '<td class="py">' + esc(py) + '</td>' +
+          '<td class="ipa">' + esc(ipa) + '</td>';
+      }
+    }
+    return '<tr>' + out + '</tr>';
+  }
+
+  function tableHtml(head, rows, wide) {
+    return '<table class="scheme-table matrix' + (wide ? ' wide' : '') + '">' +
+      (head ? '<thead><tr>' + head + '</tr></thead>' : '') +
+      '<tbody>' + rows + '</tbody></table>';
+  }
+
+  /* 没有 scheme.json 时退回旧的「拼音 × 六点」表，页面不至于空着 */
+  function legacyTable(table) {
+    if (!table || !table.length) return '';
+    var head = table[0].map(function (c) {
+      return '<th>' + esc(shortPointName(c)) + '</th>';
+    }).join('');
+    var rows = table.slice(1).map(function (r) {
+      return '<tr>' + r.map(function (c) {
+        return '<td>' + esc(c) + '</td>';
+      }).join('') + '</tr>';
+    }).join('');
+    return '<table class="scheme-table">' +
+      '<thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+
   function renderTables() {
-    if (!state.pinyinTables) return;
-    [['initials', 'table-initials'], ['finals', 'table-finals'], ['tones', 'table-tones']]
-      .forEach(function (pair) {
-        var table = state.pinyinTables[pair[0]];
-        var host = document.getElementById(pair[1]);
-        if (!table || !host || !table.length) return;
-        var head = '<thead><tr>' + table[0].map(function (c) {
-          return '<th>' + esc(c) + '</th>';
-        }).join('') + '</tr></thead>';
-        var body = table.slice(1).map(function (r) {
-          return '<tr>' + r.map(function (c) {
-            return '<td>' + esc(c) + '</td>';
-          }).join('') + '</tr>';
+    var s = state.scheme;
+
+    var iniHost = document.getElementById('table-initials');
+    if (iniHost) {
+      if (s && s.initials) {
+        var cols = s.initials.cols.map(function (c) {
+          return '<th colspan="2">' + esc(c) + '</th>';
         }).join('');
-        host.innerHTML = '<table class="scheme-table">' + head + '<tbody>' + body + '</tbody></table>';
-      });
+        iniHost.innerHTML = tableHtml('<th class="rowlab">声母</th>' + cols,
+          s.initials.rows.map(schemeRow).join(''), true);
+      } else if (state.pinyinTables) {
+        iniHost.innerHTML = legacyTable(state.pinyinTables.initials);
+      }
+    }
+
+    var finHost = document.getElementById('table-finals');
+    if (finHost) {
+      if (s && s.finals) {
+        finHost.innerHTML = tableHtml('', s.finals.rows.map(schemeRow).join(''));
+      } else if (state.pinyinTables) {
+        finHost.innerHTML = legacyTable(state.pinyinTables.finals);
+      }
+    }
+
+    var toneHost = document.getElementById('table-tones');
+    if (toneHost && state.pinyinTables && state.pinyinTables.tones) {
+      toneHost.innerHTML = legacyTable(state.pinyinTables.tones);
+    }
   }
 
   /* ---------------- 路由 ---------------- */
@@ -780,13 +839,17 @@
     });
   }
 
-  // 拼音表单独加载，失败不影响主功能
-  fetch('data/pinyin.json?v=20261208k').then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (data) {
-      if (!data) return;
-      state.pinyinTables = { initials: data.initials, finals: data.finals, tones: data.tones };
-      if (state.ready) renderTables();
-    }).catch(function () { /* 忽略 */ });
+  // 拼音表与方案排布单独加载，失败不影响主功能
+  Promise.all([
+    fetch('data/pinyin.json?v=20261208n').then(function (r) { return r.ok ? r.json() : null; }),
+    fetch('data/scheme.json?v=20261208n').then(function (r) { return r.ok ? r.json() : null; })
+  ]).then(function (res) {
+    if (res[0]) {
+      state.pinyinTables = { initials: res[0].initials, finals: res[0].finals, tones: res[0].tones };
+    }
+    if (res[1]) state.scheme = res[1];
+    if (state.ready) renderTables();
+  }).catch(function () { /* 忽略 */ });
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
